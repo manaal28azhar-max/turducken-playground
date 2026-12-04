@@ -1,9 +1,15 @@
 def distance(a, b):
     """Levenshtein edit distance between strings a and b."""
-    if not a:
-        return len(b)
+    # Keep b as the shorter string so the DP rows use less memory.
+    if len(a) < len(b):
+        a, b = b, a
     if not b:
         return len(a)
-    if a[0] == b[0]:
-        return distance(a[1:], b[1:])
-    return 1 + min(distance(a[1:], b), distance(a, b[1:]), distance(a[1:], b[1:]))
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+        prev = cur
+    return prev[-1]
